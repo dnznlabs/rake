@@ -650,9 +650,10 @@ convention. Numbered 45 because 44 is taken by
     and on the landing, every view, linking to that section; the widget carries the word `alpha` and
     no link (decision 12's one outbound link is spoken for and M02 criterion 7's 10,240-byte gate
     stands). An M04 Phase 1 task, `app/` and README only, with the chunks re-uploaded on both
-    testnets before Phase 4's UAT reads the page. Removal: 90 days after M05 closes with no `bug`
-    issue filed and no accepted security finding, the marks come off in one PR — a chunk re-upload
-    and a README edit, no redeploy — one more reason `lock()` is not called at launch (decision 5).
+    testnets before Phase 4's UAT reads the page. Removal *(superseded 2026-12-13 by decision 77)*:
+    90 days after M05 closes with no `bug` issue filed and no accepted security finding, the marks
+    come off in one PR — a chunk re-upload and a README edit, no redeploy — one more reason `lock()`
+    is not called at launch (decision 5).
     Rejected: the marker in `App.version` (a new `App` address, and M03's predicted addresses
     redone); a README-only disclaimer (the dapp is the surface a user reaches without ever seeing the
     repo).
@@ -704,8 +705,8 @@ convention. Numbered 45 because 44 is taken by
     `0.1alpha`, the README table and the `#/docs` Disclaimer; the widget carries no marker. The
     reasoning of 45 stands: the header is the surface every view shows, so the owner still sees it;
     the widget is embedded on a host that is not ours and the marker is for owners. Removal at 90 days
-    (decision 45) is unchanged and now touches one place fewer. Amends decision 45's placement, not
-    its content or its removal clause.
+    (decision 45, since superseded by decision 77) is unchanged and now touches one place fewer.
+    Amends decision 45's placement, not its content or its removal clause.
 
 49. **The DNZN fee distribution exists on every chain the dapp is deployed to, so the featured panel
     is not hidden when its salt resolves to no code.** Ruled by Denizen on 2026-11-16, recorded in the
@@ -1337,6 +1338,16 @@ convention. Numbered 45 because 44 is taken by
     contributions can be handled, and open when someone asks. **Rejected:** the new repository of
     decision 60, which is kept as the route for a repository that holds something that cannot be
     public; and rewriting history, which breaks every commit reference and signature.
+
+77. **The alpha marks come off on a judgement of severity, not on a clock.** Ruled 2026-12-13,
+    superseding decision 45's removal clause and nothing else in it. The marks come off at some
+    point, depending on the severity of any issues reported against the contracts. The 90-day
+    clock is gone, and so is the reading that any `bug` issue holds it: an issue against the dapp
+    is not an issue against the contracts, and one filed is not one that blocks. Removal is
+    still a page re-upload and a README edit, no redeploy. The README and the `#/docs`
+    Disclaimer say the new rule; the page's copy changes on chain at the next upload.
+    **Rejected:** keeping the three readings, which made the decision a search query and counted
+    every dapp issue against contracts it says nothing about.
 
 ## Findings carried forward
 

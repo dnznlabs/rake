@@ -102,11 +102,11 @@ test('the rail and the headings are the same fifteen sections, in one order', ()
   assert.equal(ids[0], 'disclaimer', 'the article does not open with the Disclaimer');
 });
 
-/* Decision 45: the four things the Disclaimer has to say, and the removal rule that makes the day the
-   marker comes off a reading rather than a feeling. Asserted against the Disclaimer section rather
+/* Decision 45: the four things the Disclaimer has to say; decision 77: when the marker comes off.
+   Asserted against the Disclaimer section rather
    than the whole page, so a sentence cannot drift into Limits — which says its own neighbouring
    things about upgrades and audits — and still pass. */
-test('the Disclaimer says the four things decision 45 names, and when the marks come off', () => {
+test('the Disclaimer says the four things decision 45 names, and when the marks come off (decision 77)', () => {
   const at = PAGE.indexOf('<h2 id="s-disclaimer">');
   assert.ok(at >= 0, 'the docs page has no Disclaimer heading');
   const dis = PAGE.slice(at, PAGE.indexOf('<h2 id="s-what">', at));
@@ -123,14 +123,11 @@ test('the Disclaimer says the four things decision 45 names, and when the marks 
   // The one link the section carries, which is the repo's own copy and not the README's relative one.
   assert.ok(dis.includes('${REPO}/blob/main/SECURITY.md'), 'the Disclaimer does not link SECURITY.md');
 
-  /* The removal rule, as three readings: the closeout plus ninety days, the `bug` issue search, and
-     SECURITY.md's dispositions. Each is pinned, because a rule missing one of its three conditions
-     reads as satisfiable earlier than it is. */
-  assert.match(dis, /ninety days/);
-  assert.match(dis, /closeout is merged/);
-  assert.match(dis, /--label bug --state all/);
-  assert.match(dis, /<code>fix<\/code> or <code>accepted<\/code>/);
-  assert.match(dis, /no redeploy/, 'the removal rule does not say the marks come off without a redeploy');
+  /* The removal rule (decision 77, superseding decision 45's): a judgement on the severity of
+     what is reported against the contracts, not a clock. Pinned both ways so the old rule cannot
+     come back by an edit that keeps the new sentence beside it. */
+  assert.match(dis, /severity of any issues reported against the contracts/);
+  assert.doesNotMatch(dis, /ninety days|--label bug/);
 });
 
 /* Decision 23, reaffirmed 2026-11-07, and `SECURITY.md` F4: the token class the contract excludes,
