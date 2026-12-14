@@ -1113,7 +1113,7 @@ snippet the run prints per chain.
 
 #### 4f — `make verify` against the deployed host, whose `site` lines are the record
 
-Once per upload, after both chains, from the same gw44 checkout:
+Once per upload, after both chains, from a gw44 checkout at the commit the workflow's `uses:` pins:
 
 ```sh
 devbox run -- env VERIFY_SITE=https://rake.dnzn.dev VERIFY_ADDRESS=$APP \
@@ -1128,7 +1128,7 @@ is serving. m05-t01c's step 8 quoted four `config` lines and no `site` line, whi
 contains no measurement of the deployed host at all, and why these two steps exist.
 
 Two things that stage will not do for you. A plain `curl https://rake.dnzn.dev/<chain>/` returns the
-**9,299-byte bootstrap**, byte-identical on both chains, because the service worker resolves the
+**bootstrap** (11,737 bytes from gw44 0.4.0), byte-identical on both chains, because the service worker resolves the
 document — so the root is not checkable by fetch, and only `/widget.js` answers a flat one with the
 asset itself. And the browser stage builds with `esbuild`, whose postinstall the gw44 checkout's
 `allowScripts` policy holds back, so it exits before opening a browser; `make check-site` in § The
@@ -1500,8 +1500,9 @@ Fill in anything still blank in § Record before closing the session.
 
 ## The gateway
 
-`https://rake.dnzn.dev` serves `App` from the chain through a pinned build of `dnznlabs/gw44`,
-deployed from this repository by `.github/workflows/deploy-gateway.yml`. Nothing is server-side: the
+`https://rake.dnzn.dev` serves `App` from the chain through a build of `dnznlabs/gw44`'s published
+package, `@dnzn/gw44` at the exact version the workflow names, deployed from this repository by
+`.github/workflows/deploy-gateway.yml`. Nothing is server-side: the
 deployable is three static files, and a visitor's own browser reads the contract over the endpoints
 named below. The guide for every step here is `docs/DEPLOY.md` in that repository, read at the commit
 the workflow pins.
@@ -1550,35 +1551,37 @@ until it is deployed again, and since m05-t01d the embed snippet carries that co
    apart — the figure above is recorded as a length precisely because nobody looked at the body.
    Ethereum's shipped pair, `https://ethereum-rpc.publicnode.com` and `https://eth.drpc.org`, each
    returned 72,424 characters, equal to the `html()` the chain holds.
-3. **Build it locally before spending a run**, from a gw44 checkout at the commit the workflow pins
-   — a worktree or a clone of its own, not a checkout something else is using:
+3. **Build it locally before spending a run**, from this repository, with the version the workflow
+   names. `npx` needs no gw44 checkout; `--prefer-online` stops it answering from a cached listing:
 
    ```bash
-   devbox run -- make build CONFIG=<rake>/deploy/gw44.json GW44_CHAINS=<rake>/deploy/chains.json \
-     GW44_OUT=/tmp/gateway-out
-   devbox run -- make get URL="https://anything.invalid/<new chain>/" CONFIG=<rake>/deploy/gw44.json \
-     GW44_CHAINS=<rake>/deploy/chains.json
+   npx --prefer-online @dnzn/gw44@<version> build --config deploy/gw44.json \
+     --chains deploy/chains.json --out /tmp/gateway-out
+   npx --prefer-online @dnzn/gw44@<version> get "https://anything.invalid/<new chain>/" \
+     --config deploy/gw44.json --chains deploy/chains.json
    ```
 
-   The build prints three `sha256  bytes  name` lines. `make get` must answer **200** with
+   The build prints three `sha256  bytes  name` lines. `get` must answer **200** with
    `text/html; charset=utf-8` for the new chain; `404 0 B` with `application/octet-stream` means the
    contract answered 404 for that path, and `404 47 B` with `text/plain` means nothing answered at
    that address on that chain — usually the wrong address or the wrong chain id.
 4. **`expect` in the workflow** — replace the three lines with the three the build just printed.
    Whitespace is normalised on both sides, so paste the build's own lines. A mismatch fails the run
    **before** anything is deployed, which is the point of it.
-5. **Dispatch it**, from `main` only — the `github-pages` environment on this repository admits no
-   other branch, and it gates the whole job, so even a verify-only run fails from a branch:
+5. **Dispatch it.** A verify-only run takes no environment (gw44 0.4.0's workflow, gw44#150), so it
+   runs from the PR's branch and checks the change before it merges; the deploy runs from `main`
+   only, because the `github-pages` environment on this repository admits no other branch:
 
    ```bash
-   gh workflow run deploy-gateway.yml --repo dnznlabs/rake --ref main -f verify-only=true   # first
-   gh workflow run deploy-gateway.yml --repo dnznlabs/rake --ref main                        # then deploy
+   gh workflow run deploy-gateway.yml --repo dnznlabs/rake --ref <branch> -f verify-only=true   # first
+   gh workflow run deploy-gateway.yml --repo dnznlabs/rake --ref main                            # then deploy
    ```
 
    The run names which of its three attempts deployed and prints an `integrity` snippet per chain for
    the published `widget.js` copies.
 
-**Then check it, from the same gw44 checkout, with the new chain in both commands:**
+**Then check it, from a gw44 checkout at the commit the workflow's `uses:` pins** — the browser and
+chain checks are not in the package — **with the new chain in both commands:**
 
 ```bash
 devbox run -- make check-site URL=https://rake.dnzn.dev SITE_CONFIG=<rake>/deploy/gw44.json \
