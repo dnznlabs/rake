@@ -5,9 +5,10 @@
 # Dispatch only, from `main`, and never on a push or a schedule: a deploy replaces the site the
 # milestone's checks are measured against, so it is a decision rather than a consequence.
 #
-# The gw44 commit is pinned **twice** — in `uses:`, so the workflow is pinned, and in `gw44-ref`, so
-# the source it builds is. They must be the same commit and nothing inside the called workflow can
-# check that: `uses:` is resolved before the job starts and is not readable from inside it.
+# Two pins, each fixing one thing: `uses:` pins gw44's workflow by commit, and `gw44-version` pins
+# what it builds with, the published `@dnzn/gw44` at that exact version, whose npm provenance names
+# the commit it was published from. A version cannot move, because npm never reuses one. The run
+# fetches the package and builds with its `gw44 build`: no gw44 checkout, no devbox, no deploy key.
 name: deploy-gateway
 
 on:
@@ -24,7 +25,7 @@ permissions:
   id-token: write
   # Not for the deploy: the called workflow lists this run's artifacts to wait for the one it just
   # uploaded, and a called workflow's token is capped by this grant, so withholding it breaks the
-  # wait rather than the deploy. Required from gw44 `45f9bde` onwards.
+  # wait rather than the deploy. Required by gw44's `deploy-pages.yml`.
   actions: read
 
 # No `concurrency` here on purpose. The called workflow declares `group: pages` itself, which is what
@@ -34,22 +35,18 @@ permissions:
 
 jobs:
   deploy:
-    uses: dnznlabs/gw44/.github/workflows/deploy-pages.yml@3ee50fe2de7073f8dac66898e83f961bc88b8b8b
+    uses: dnznlabs/gw44/.github/workflows/deploy-pages.yml@22e30507accc5f31de0e409bb74683751a40f080 # v0.4.0
     with:
-      gw44-ref: 3ee50fe2de7073f8dac66898e83f961bc88b8b8b
+      gw44-version: 0.4.0
       config: deploy/gw44.json
       chains: deploy/chains.json
       embeds: widget.js
       verify-only: ${{ inputs.verify-only }}
-      # The three lines the build printed locally on 2026-11-26 from this repository's two
-      # configuration files, at the pinned commit, with Base (8453) added and Sepolia still the
-      # default (m05-t03 step 7; decision 70 gives `/` to Ethereum, not Base). All three moved from
-      # m05-t04a's 2026-11-21 lines because the config gained a chain. Any difference fails the run
+      # The three lines `npx --prefer-online @dnzn/gw44@0.4.0 build --config deploy/gw44.json
+      # --chains deploy/chains.json --out <dir>` printed on 2026-12-14. Any difference fails the run
       # before anything is deployed; whitespace is normalised on both sides, so these are the
       # build's own lines.
       expect: |
-        7de30e0ad6a0615ba95ebadfd87001430bf00d7389b19a85deda6ff72158d11d     9530  404.html
-        35cd521fb1bd61acc566fa55deafa28f8b0f9242737a65a2be315d950fc36cd4     8048  gw44-sw.js
-        7de30e0ad6a0615ba95ebadfd87001430bf00d7389b19a85deda6ff72158d11d     9530  index.html
-    secrets:
-      gw44-read-key: ${{ secrets.GW44_READ_KEY }}
+        ace8e941ab84df01e8db1b8da9579f71ca248ec57ce3c00276d9f0295ba69022    11737  404.html
+        beb1879245239f400fc0d5d043b876a80469bb8d76dc60f79862cc505bcc0047     9288  gw44-sw.js
+        ace8e941ab84df01e8db1b8da9579f71ca248ec57ce3c00276d9f0295ba69022    11737  index.html
